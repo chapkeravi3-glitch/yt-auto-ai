@@ -1,0 +1,241 @@
+{
+  "gemini_models": [
+    "gemini-3.7-flash",
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite"
+  ],
+  "channels": {
+    "fact": {
+      "name": "Fact India",
+      "niche": "Surprising true facts about India, science, history, space, human body and the world, explained through the latest news",
+      "themes": [
+        "Indian history facts",
+        "science facts",
+        "space and planets",
+        "human body",
+        "animals and nature",
+        "famous places of India",
+        "inventions",
+        "world records",
+        "geography"
+      ],
+      "news_queries": [
+        "ISRO space India",
+        "science discovery",
+        "India world record",
+        "NASA space news",
+        "India history archaeology"
+      ],
+      "use_news": true,
+      "voice": "hi-IN-MadhurNeural",
+      "gender": "Male",
+      "voice_rate": "+6%",
+      "voice_pitch": "+0Hz",
+      "category": "27",
+      "privacy": "public",
+      "client_id_secret": "YT_CLIENT_ID",
+      "client_secret_secret": "YT_CLIENT_SECRET",
+      "token_secret": "YT_REFRESH_TOKEN_FACT",
+      "visual_anchor": [],
+      "generic_queries": [],
+      "use_trends": true,
+      "focus_rule": "FOCUS: pick a trending topic of today (science, space, India, world records, discoveries) and explain the surprising facts behind it.",
+      "gemini_voice": "Charon",
+      "library_category": "fact",
+      "fallback_folder": "places",
+      "fallback_suffix": "",
+      "fallback_places": [
+        "Taj Mahal",
+        "Red Fort",
+        "Qutb Minar",
+        "Konark Sun Temple",
+        "Hampi",
+        "Ajanta Caves",
+        "Golden Temple",
+        "India Gate",
+        "Hawa Mahal",
+        "Gateway of India",
+        "Mount Everest",
+        "Himalayas",
+        "Great Wall of China",
+        "Great Pyramid of Giza",
+        "Machu Picchu",
+        "Eiffel Tower",
+        "Grand Canyon",
+        "Niagara Falls",
+        "Milky Way",
+        "Earth",
+        "Moon",
+        "Jupiter",
+        "Saturn",
+        "International Space Station",
+        "Sun",
+        "Mars"
+      ]
+    },
+    "movies": {
+      "name": "Movies",
+      "niche": "Trending Indian film and entertainment news for Indian audience: Bollywood, South Indian cinema, Indian OTT and web series, new releases, trailers, box office collections, celebrity news",
+      "themes": [
+        "Bollywood classic films trivia",
+        "Hollywood blockbuster facts",
+        "behind the scenes of famous movies",
+        "box office records",
+        "legendary actors and directors career facts",
+        "movie making techniques",
+        "iconic film songs history"
+      ],
+      "news_queries": [
+        "बॉलीवुड नई फिल्म",
+        "बॉक्स ऑफिस कलेक्शन",
+        "फिल्म ट्रेलर रिलीज़",
+        "साउथ फिल्म बॉक्स ऑफिस",
+        "OTT नई वेब सीरीज़",
+        "बॉलीवुड सितारे खबर"
+      ],
+      "use_news": true,
+      "voice": "hi-IN-MadhurNeural",
+      "gender": "Male",
+      "voice_rate": "+6%",
+      "voice_pitch": "+0Hz",
+      "category": "24",
+      "privacy": "public",
+      "client_id_secret": "YT_CLIENT_ID",
+      "client_secret_secret": "YT_CLIENT_SECRET",
+      "token_secret": "YT_REFRESH_TOKEN",
+      "visual_anchor": [
+        "cinema",
+        "film",
+        "movie",
+        "bollywood",
+        "hollywood",
+        "actor"
+      ],
+      "generic_queries": [
+        "cinema theater audience",
+        "film camera shooting",
+        "movie clapperboard",
+        "red carpet premiere",
+        "cinema popcorn screen",
+        "film set director"
+      ],
+      "use_trends": true,
+      "focus_rule": "FOCUS: Indian audience. Choose Bollywood, South Indian (Telugu/Tamil/Malayalam/Kannada) films, Indian OTT/web series or Indian TV/film stars. Pick Hollywood ONLY if it is trending in India today. Prefer what is trending TODAY: new release, trailer, box office collection, award, celebrity news, controversy. Never choose old trivia while a trending item exists.",
+      "gemini_voice": "Puck",
+      "library_category": "movies",
+      "fallback_folder": "cinema",
+      "fallback_suffix": "film",
+      "fallback_places": [
+        "Ramoji Film City",
+        "Film City, Mumbai",
+        "Mehboob Studio",
+        "Gateway of India",
+        "Marine Drive, Mumbai",
+        "Juhu Beach",
+        "Hollywood Sign",
+        "TCL Chinese Theatre",
+        "Dolby Theatre",
+        "Hollywood Walk of Fame",
+        "Palais des Festivals et des Congrès",
+        "Universal Studios Hollywood",
+        "Paramount Pictures",
+        "Walt Disney Studios (Burbank)",
+        "Pinewood Studios",
+        "Cinecittà"
+      ]
+    },
+    "cricket": {
+      "name": "Cricket",
+      "niche": "Latest cricket news plus cricket history, records, legendary players, World Cup and IPL moments, verified stats and stories",
+      "themes": [
+        "cricket world cup history",
+        "legendary batsmen records",
+        "great bowlers and spells",
+        "IPL memorable moments",
+        "famous India vs Pakistan matches",
+        "captains and their achievements",
+        "unbelievable cricket records",
+        "cricket rules and history",
+        "famous stadiums"
+      ],
+      "news_queries": [
+        "India cricket team",
+        "IPL",
+        "cricket record",
+        "Virat Kohli Rohit Sharma",
+        "ICC cricket"
+      ],
+      "use_news": true,
+      "voice": "hi-IN-MadhurNeural",
+      "gender": "Male",
+      "voice_rate": "+6%",
+      "voice_pitch": "+0Hz",
+      "category": "17",
+      "privacy": "public",
+      "client_id_secret": "YT_CLIENT_ID",
+      "client_secret_secret": "YT_CLIENT_SECRET",
+      "token_secret": "YT_REFRESH_TOKEN_CRICKET",
+      "visual_anchor": [
+        "cricket"
+      ],
+      "generic_queries": [
+        "cricket match",
+        "cricket stadium crowd",
+        "cricket batsman hitting",
+        "cricket bowler bowling",
+        "cricket team celebration",
+        "cricket ball stumps",
+        "cricket fans cheering",
+        "cricket pitch ground"
+      ],
+      "use_trends": true,
+      "focus_rule": "FOCUS: whatever is trending in cricket TODAY (India matches, IPL, records, player news). Prefer news over old history.",
+      "gemini_voice": "Orus",
+      "library_category": "cricket",
+      "use_context": true,
+      "fallback_folder": "stadium",
+      "fallback_places": [
+        "Eden Gardens",
+        "Wankhede Stadium",
+        "Narendra Modi Stadium",
+        "M. A. Chidambaram Stadium",
+        "M. Chinnaswamy Stadium",
+        "Arun Jaitley Stadium",
+        "Rajiv Gandhi International Cricket Stadium",
+        "Himachal Pradesh Cricket Association Stadium",
+        "Melbourne Cricket Ground",
+        "Sydney Cricket Ground",
+        "Adelaide Oval",
+        "The Gabba",
+        "Lord's",
+        "The Oval",
+        "Old Trafford Cricket Ground",
+        "Headingley Cricket Ground",
+        "Newlands Cricket Ground",
+        "Wanderers Stadium",
+        "Galle International Stadium",
+        "Dubai International Cricket Stadium",
+        "Sharjah Cricket Stadium",
+        "Gaddafi Stadium",
+        "Eden Park"
+      ],
+      "fallback_suffix": "stadium"
+    }
+  },
+  "tts_engine": "gemini",
+  "tts_model": "gemini-2.5-flash-preview-tts",
+  "web_images": true,
+  "library_tags": {
+    "shubam-gill-in-onday-mach": [
+      "odi"
+    ],
+    "shubam-gill-in-test-mach": [
+      "test"
+    ],
+    "indian-cricket-team-is-taste-mach": [
+      "test"
+    ]
+  },
+  "library_block": [],
+  "ai_photo_director": true
+}
