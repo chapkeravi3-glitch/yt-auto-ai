@@ -1,0 +1,34 @@
+{
+  "channels": {
+    "kids": {
+      "name": "Kids Cartoon",
+      "kind": "kids",
+      "voice": "hi-IN-SwaraNeural",
+      "gender": "Female",
+      "gemini_voice": "Aoede",
+      "voice_rate": "+0%",
+      "voice_pitch": "+6Hz",
+      "made_for_kids": true,
+      "category": "27",
+      "privacy": "public",
+      "client_id_secret": "YT_CLIENT_ID_TV",
+      "client_secret_secret": "YT_CLIENT_SECRET_TV",
+      "token_secret": "YT_REFRESH_TOKEN_KIDS"
+    },
+    "history": {
+      "name": "Time Travel History",
+      "kind": "history",
+      "voice": "hi-IN-MadhurNeural",
+      "gender": "Male",
+      "gemini_voice": "Charon",
+      "voice_rate": "+4%",
+      "voice_pitch": "+0Hz",
+      "made_for_kids": false,
+      "category": "27",
+      "privacy": "public",
+      "client_id_secret": "YT_CLIENT_ID_TV",
+      "client_secret_secret": "YT_CLIENT_SECRET_TV",
+      "token_secret": "YT_REFRESH_TOKEN_HISTORY"
+    }
+  }
+}
