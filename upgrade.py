@@ -8,6 +8,8 @@ upgrade.py - एडिटिंग सुधार + खिलाड़ी प�
      उसकी फ़ोटो कार्ड में, नाम की पट्टी, और 3-4 ख़ास बातें एक-एक करके आती हैं
 कुछ भी फेल हो तो पुराना तरीका अपने-आप चलता है।
 
+(साथ में: शॉर्ट अपलोड के बाद वही वीडियो social.py से Facebook/Instagram पर भी जाता है, अगर META_CONFIG बना हो)
+
 main.py में इस लाइन के नीचे जोड़ना है:   thumbnail_agent.install(sys.modules[__name__])
     import upgrade
     upgrade.install(sys.modules[__name__])
@@ -83,6 +85,19 @@ def install(m):
             return orig_build(i, media, dur, W, H, cap_png)
 
     m.gemini_json, m.make_script, m.build_scene = gj, ms, bs
+    orig_upload = getattr(m, "upload", None)
+    if orig_upload:
+        def up(ch, video, thumb, s, kind, credits):
+            vid = orig_upload(ch, video, thumb, s, kind, credits)
+            if kind == "short":                        # रील के लिए सिर्फ़ शॉर्ट (लंबी वीडियो नहीं)
+                try:
+                    import social
+                    social.post_all(ch.get("library_category") or "", video, s.get("title", ""),
+                                    str(s.get("description", "")), s.get("hashtags", []))
+                except Exception as e:
+                    m.log(f"  [warn] Facebook/Instagram वाला हिस्सा नहीं चला: {str(e)[:150]}")
+            return vid
+        m.upload = up
     m.IF.pick_media = pm
     m.log("✨ upgrade.py चालू: तेज़ कट + प्रोफ़ाइल शॉट")
 
