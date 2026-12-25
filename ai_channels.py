@@ -65,6 +65,13 @@ def log(*a):
 
 
 # ---------------------------------------------------------------- स्क्रिप्ट
+def deva_ratio(text):
+    """अक्षरों में देवनागरी का हिस्सा (0 से 1)"""
+    dev = len(re.findall(r"[\u0900-\u097F]", text or ""))
+    lat = len(re.findall(r"[A-Za-z]", text or ""))
+    return dev / (dev + lat) if dev + lat else 0.0
+
+
 def make_script(M, ch, key, models, recent):
     doy = datetime.utcnow().timetuple().tm_yday
     kids = ch.get("kind") == "kids"
@@ -97,6 +104,7 @@ Narration: short everyday sentences (5-12 words), exactly how a person talks, no
 The scenes are ONE continuous story; do not restart or greet in each scene. Scene 1 is a hook. The last scene asks
 viewers to subscribe/follow in one short line.
 {img_rule}
+IMPORTANT: write the title, description, narration and caption ONLY in Devanagari script (हिंदी). Never write Hindi in Roman letters (no Hinglish, no transliteration). Only English names of people/places may stay in Latin letters.
 
 Return ONLY valid JSON:
 {{"title":"Hindi, under 70 chars","description":"2 short Hindi lines","tags":["8-10 Hindi and English tags"],
@@ -106,30 +114,54 @@ Return ONLY valid JSON:
     for _ in range(3):
         s = M.gemini_json(prompt, models, 8192)
         scenes = [x for x in s.get("scenes", []) if x.get("narration")]
-        if len(scenes) >= 5 and s.get("title"):
+        sample = " ".join([str(s.get("title", ""))] + [str(x.get("narration", "")) for x in scenes])
+        if len(scenes) >= 5 and s.get("title") and deva_ratio(sample) >= 0.6:
             s["scenes"] = scenes[:10]
             return s
-        log("  स्क्रिप्ट अधूरी आई, दोबारा माँग रहे हैं")
-    raise RuntimeError("स्क्रिप्ट ठीक से नहीं बनी")
+        if len(scenes) >= 5 and deva_ratio(sample) < 0.6:
+            log("  स्क्रिप्ट रोमन अक्षरों में आई (हिंदी देवनागरी में चाहिए), दोबारा माँग रहे हैं")
+        else:
+            log("  स्क्रिप्ट अधूरी आई, दोबारा माँग रहे हैं")
+    raise RuntimeError("स्क्रिप्ट ठीक से नहीं बनी (या देवनागरी में नहीं आई)")
 
 
 # ---------------------------------------------------------------- फ़ोटो
+_IMG = {"last": 0.0, "spent": 0.0}
+IMG_GAP = 16            # Pollinations बिना key के लगभग 15 सेकंड में एक फ़ोटो देता है
+IMG_BUDGET = 420        # पूरे रन में फ़ोटो के इंतज़ार की कुल सीमा (सेकंड); इसके बाद बैकअप कार्ड
+
+
 def ai_image(prompt, W, H, seed, path):
-    """मुफ़्त AI फ़ोटो (Pollinations)। चली तो True"""
+    """मुफ़्त AI फ़ोटो (Pollinations)। चली तो True। सीमा (402) पर Retry-After तक रुकता है"""
     url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt[:600])
            + f"?width={W}&height={H}&seed={seed}&nologo=true&model=flux")
-    for attempt in range(2):
+    for attempt in range(3):
+        if _IMG["spent"] > IMG_BUDGET:
+            return False
+        t0 = time.time()
+        gap = IMG_GAP - (t0 - _IMG["last"])
+        if gap > 0:
+            time.sleep(gap)
+        _IMG["last"] = time.time()
+        delay = 5
         try:
-            r = requests.get(url, timeout=75, headers={"User-Agent": "Mozilla/5.0"})
+            r = requests.get(url, timeout=90, headers={"User-Agent": "Mozilla/5.0"})
             if r.status_code == 200 and len(r.content) > 15000:
                 im = Image.open(BytesIO(r.content)).convert("RGB")
                 if min(im.size) >= 400:
                     im.save(path, quality=94)
+                    _IMG["spent"] += time.time() - t0
                     return True
-            log(f"    [warn] AI फ़ोटो: {r.status_code}, {len(r.content)} बाइट")
+            elif r.status_code in (402, 429):
+                ra = r.headers.get("Retry-After", "")
+                delay = min(int(ra) if ra.isdigit() else 20, 60)
+                log(f"    [warn] AI फ़ोटो की मुफ़्त सीमा ({r.status_code}), {delay} सेकंड रुककर दोबारा")
+            else:
+                log(f"    [warn] AI फ़ोटो: {r.status_code}, {len(r.content)} बाइट")
         except Exception as e:
             log(f"    [warn] AI फ़ोटो नहीं आई: {str(e)[:80]}")
-        time.sleep(4)
+        time.sleep(delay)
+        _IMG["spent"] += time.time() - t0 + delay
     return False
 
 
