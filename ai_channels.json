@@ -13,7 +13,8 @@
       "privacy": "public",
       "client_id_secret": "YT_CLIENT_ID_TV",
       "client_secret_secret": "YT_CLIENT_SECRET_TV",
-      "token_secret": "YT_REFRESH_TOKEN_KIDS"
+      "token_secret": "YT_REFRESH_TOKEN_KIDS",
+      "voice_oneshot": true
     },
     "history": {
       "name": "Time Travel History",
@@ -28,7 +29,8 @@
       "privacy": "public",
       "client_id_secret": "YT_CLIENT_ID_TV",
       "client_secret_secret": "YT_CLIENT_SECRET_TV",
-      "token_secret": "YT_REFRESH_TOKEN_HISTORY"
+      "token_secret": "YT_REFRESH_TOKEN_HISTORY",
+      "voice_oneshot": true
     }
   }
 }
