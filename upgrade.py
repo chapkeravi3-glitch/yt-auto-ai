@@ -6,6 +6,10 @@ upgrade.py - एडिटिंग सुधार + खिलाड़ी प�
   1. हर फ़ोटो वाला सीन 2-3 तेज़ कट में बँटता है (अलग ज़ूम/पैन, हर कट पर हल्की सफ़ेद चमक, हल्का रंग निखार)
   2. स्क्रिप्ट में किसी एक असली इंसान की बात हो तो एक "प्रोफ़ाइल शॉट" बनता है:
      उसकी फ़ोटो कार्ड में, नाम की पट्टी, और 3-4 ख़ास बातें एक-एक करके आती हैं
+  3. (सिर्फ़ तब जब चैनल की सेटिंग में "voice_oneshot": true हो) Gemini आवाज़ एक ही कॉल में, हर वीडियो पर 7-8 की जगह 1:
+     पूरी स्क्रिप्ट एक साथ बोलवाकर चुप्पी पर सीनों में काटता है। कॉल फेल हो तो edge आवाज़ पर लौट आता है।
+  4. (सिर्फ़ तब जब Secret META_CONFIG बना हो) शॉर्ट अपलोड के बाद वही वीडियो Facebook/Instagram रील पर भी।
+बिना इन दो सेटिंग के पुराने चैनल बिल्कुल पहले जैसे चलते हैं।
 कुछ भी फेल हो तो पुराना तरीका अपने-आप चलता है।
 
 (साथ में: शॉर्ट अपलोड के बाद वही वीडियो social.py से Facebook/Instagram पर भी जाता है, अगर META_CONFIG बना हो)
@@ -14,6 +18,10 @@ main.py में इस लाइन के नीचे जोड़ना ह
     import upgrade
     upgrade.install(sys.modules[__name__])
 """
+import os
+import re
+import time
+import subprocess
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
@@ -85,11 +93,15 @@ def install(m):
             return orig_build(i, media, dur, W, H, cap_png)
 
     m.gemini_json, m.make_script, m.build_scene = gj, ms, bs
+    orig_mvf = getattr(m, "make_voice_files", None)
+    if orig_mvf:
+        m.make_voice_files = lambda scenes, ch, cfg, edge_voice, rate, pitch: oneshot_voice(
+            m, orig_mvf, scenes, ch, cfg, edge_voice, rate, pitch)
     orig_upload = getattr(m, "upload", None)
     if orig_upload:
         def up(ch, video, thumb, s, kind, credits):
             vid = orig_upload(ch, video, thumb, s, kind, credits)
-            if kind == "short":                        # रील के लिए सिर्फ़ शॉर्ट (लंबी वीडियो नहीं)
+            if kind == "short" and os.environ.get("META_CONFIG", "").strip():   # रील: सिर्फ़ शॉर्ट, और तभी जब META_CONFIG बना हो
                 try:
                     import social
                     social.post_all(ch.get("library_category") or "", video, s.get("title", ""),
@@ -100,6 +112,110 @@ def install(m):
         m.upload = up
     m.IF.pick_media = pm
     m.log("✨ upgrade.py चालू: तेज़ कट + प्रोफ़ाइल शॉट")
+
+
+# ---------------------------------------------------------------- Gemini आवाज़: एक कॉल, फिर सीनों में बँटवारा
+VOICE_GROUP_CHARS = 1500       # एक कॉल में इतने अक्षर तक (छोटा शॉर्ट एक ही कॉल में आ जाता है)
+
+
+def _chars(text):
+    return max(1, len(re.sub(r"\s+", "", str(text))))
+
+
+def _silences(path):
+    """ffmpeg से चुप्पियों की (बीच का समय, लंबाई) सूची"""
+    p = subprocess.run(["ffmpeg", "-i", str(path), "-af", "silencedetect=noise=-35dB:d=0.15",
+                        "-f", "null", "-"], capture_output=True, text=True)
+    out, start = [], None
+    for line in p.stderr.splitlines():
+        a = re.search(r"silence_start: ([\d.]+)", line)
+        b = re.search(r"silence_end: ([\d.]+) \| silence_duration: ([\d.]+)", line)
+        if a:
+            start = float(a.group(1))
+        elif b and start is not None:
+            end, dur = float(b.group(1)), float(b.group(2))
+            out.append(((start + end) / 2, dur))
+            start = None
+    return out
+
+
+def split_by_silence(m, raw, scenes, tag):
+    """एक लंबी आवाज़ को सीनों के अक्षर-अनुपात के हिसाब से, पास की सबसे लंबी चुप्पी पर काटता है।
+    हर टुकड़े को prepare_voice से पूरे फ़्रेम की लंबाई पर लाता है। लौटाता है (फ़ाइलें, लंबाइयाँ)"""
+    work = Path(m.WORK)
+    whole = work / f"vo_{tag}.wav"
+    trim = ("silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.02,areverse,"
+            "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.02,areverse")
+    m.sh(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af", trim,
+          "-ar", "44100", "-ac", "1", str(whole)])
+    total = m.duration(whole)
+    n = len(scenes)
+    w = [_chars(sc["narration"]) for sc in scenes]
+    cands = [(t, d) for t, d in _silences(whole) if 0.4 < t < total - 0.4]
+    cuts, prev = [0.0], 0.0
+    acc = 0
+    for k in range(n - 1):
+        acc += w[k]
+        exp = total * acc / sum(w)
+        seg = total * w[k] / sum(w)
+        lo, hi = max(prev + 0.8, exp - 0.45 * seg), min(total - 0.8 * (n - 1 - k), exp + 0.45 * seg)
+        pool = [(abs(t - exp) - 1.2 * min(d, 1.0), t) for t, d in cands if lo <= t <= hi]
+        c = min(pool)[1] if pool else min(max(exp, prev + 0.8), total - 0.8 * (n - 1 - k))
+        cuts.append(c)
+        prev = c
+    cuts.append(total)
+    files, durs = [], []
+    for i in range(n):
+        piece = work / f"vp_{tag}_{i:02d}.wav"
+        m.sh(["ffmpeg", "-y", "-loglevel", "error", "-i", str(whole), "-ss", f"{cuts[i]:.3f}",
+              "-to", f"{cuts[i + 1]:.3f}", "-ar", "44100", "-ac", "1", str(piece)])
+        wav = work / f"a_{tag}_{i:02d}.wav"
+        durs.append(m.prepare_voice(piece, wav))
+        files.append(wav)
+    return files, durs
+
+
+def oneshot_voice(m, orig, scenes, ch, cfg, edge_voice, rate, pitch):
+    engine = ch.get("tts_engine", cfg.get("tts_engine", "gemini"))
+    if not ch.get("voice_oneshot") or engine != "gemini" or len(scenes) < 2:   # बिना इस सेटिंग के पुराना तरीका
+        return orig(scenes, ch, cfg, edge_voice, rate, pitch)
+    model = ch.get("tts_model", cfg.get("tts_model", "gemini-2.5-flash-preview-tts"))
+    vname = ch.get("gemini_voice", "Charon")
+    groups, cur, size = [], [], 0
+    for sc in scenes:
+        c = _chars(sc["narration"])
+        if cur and size + c > VOICE_GROUP_CHARS:
+            groups.append(cur)
+            cur, size = [], 0
+        cur.append(sc)
+        size += c
+    groups.append(cur)
+    files, durs, ok = [], [], True
+    work = Path(m.WORK)
+    for gi, grp in enumerate(groups):
+        m.log(f"  आवाज़ {gi + 1}/{len(groups)} (Gemini {vname}, {len(grp)} सीन एक साथ)")
+        raw = work / f"g_all_{gi}.wav"
+        text = "\n\n".join(str(sc["narration"]).strip() for sc in grp)
+        try:
+            if not m.tts_gemini(text, vname, model, raw):
+                ok = False
+                break
+            f, d = split_by_silence(m, raw, grp, str(gi))
+        except Exception as e:
+            m.log(f"  [warn] आवाज़ बाँटने में दिक्कत: {str(e)[:150]}")
+            ok = False
+            break
+        files += f
+        durs += d
+        if gi < len(groups) - 1:
+            time.sleep(3)
+    if ok:
+        m.log(f"🎙 Gemini की आवाज़ इस्तेमाल हुई ({len(groups)} कॉल में {len(scenes)} सीन)")
+        return files, durs
+    m.log("  Gemini आवाज़ नहीं चली; एक जैसी आवाज़ के लिए पूरी वीडियो edge-tts में बनेगी")
+    ch2 = dict(ch)
+    ch2["tts_engine"] = "edge"
+    return orig(scenes, ch2, cfg, edge_voice, rate, pitch)
 
 
 # ---------------------------------------------------------------- तेज़ कट
