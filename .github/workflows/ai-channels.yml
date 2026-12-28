@@ -1,5 +1,6 @@
+env:
+  PYTHONPATH: 
 name: AI Channels
-
 on:
   schedule:
     - cron: "30 8 * * *"    # रोज़ दोपहर 2:00 बजे (IST): बच्चों का चैनल और इतिहास चैनल
