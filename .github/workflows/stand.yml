@@ -1,4 +1,8 @@
+env:
+  PYTHONPATH: .
+
 name: Stand Video
+
 on:
   schedule:
     - cron: "0 11 * * *"
@@ -11,11 +15,14 @@ on:
       upload:
         type: boolean
         default: false
+
 permissions:
   contents: write
+
 concurrency:
   group: yt-auto
   cancel-in-progress: false
+
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -57,17 +64,4 @@ jobs:
           YT_CLIENT_SECRET_TV: ${{ secrets.YT_CLIENT_SECRET_TV }}
           YT_REFRESH_TOKEN_KIDS: ${{ secrets.YT_REFRESH_TOKEN_KIDS }}
           YT_REFRESH_TOKEN_HISTORY: ${{ secrets.YT_REFRESH_TOKEN_HISTORY }}
-          NOUPLOAD: ${{ (github.event_name == 'workflow_dispatch' && !inputs.upload) && '--no-upload' || '' }}
-        run: python stat_ai.py --channel "${{ matrix.channel }}" $NOUPLOAD
-      - if: ${{ github.event_name == 'workflow_dispatch' && !inputs.upload }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: video-${{ matrix.channel }}
-          path: out/
-          retention-days: 3
-      - name: टॉपिक सेव करो
-        run: |
-          git config user.name "yt-auto-bot"
-          git config user.email "yt-auto-bot@users.noreply.github.com"
-          [ -f stat_used.json ] && git add stat_used.json || true
-          git diff --cached --quiet || { git commit -m "stand topics update"; git pull --rebase --autostash; git push; }
+          NOUPLOAD: ${{ (github.event_name == 'workflow_dispatch' && !inputs
